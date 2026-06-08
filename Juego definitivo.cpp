@@ -1513,8 +1513,12 @@ int main(){
 					jugadores[totalJugadores].juegosPerdidos = 0;
 					totalJugadores++;
 				}
-				cout << "     Ingrese nombre del jugador 2: ";
-				cin >> jugador2;
+				while (true) {
+					cout << "     Ingrese nombre del jugador 2: ";
+					cin >> jugador2;
+					if (jugador2 != jugador1) break;
+					cout << "       Error: debe ser un jugador diferente al jugador 1." << endl;
+				}
 				int idx2 = buscarJugador(jugador2);
 				if (idx2 != -1) {
 					cout << "       -> Encontrado. Ganados: " << jugadores[idx2].juegosGanados
