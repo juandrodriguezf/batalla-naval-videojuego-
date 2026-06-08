@@ -1212,14 +1212,30 @@ void mover(int x,int y,string j1, string j2){
 	while(mov==true){
 	   	borrar(x,y);
 		char tec=getch();
-		if(tec=='w' and x>2 and mapa1a[x-2][y]!='x' and mapa1a[x-2][y]!='0')
-			x=x-2;
-		if(tec=='s' and x<19 and mapa1a[x+2][y]!='x' and mapa1a[x+2][y]!='0')
-			x=x+2;
-		if(tec=='d' and y<19 and mapa1a[x][y+2]!='x' and mapa1a[x][y+2]!='0')
-			y=y+2;
-		if(tec=='a' and y>2 and mapa1a[x][y-2]!='x' and mapa1a[x][y-2]!='0')
-			y=y-2;
+		if(tec=='w' and x>2){
+			int nx=x-2;
+			while(nx>=2 && (mapa1a[nx][y]=='x' || mapa1a[nx][y]=='0'))
+				nx-=2;
+			if(nx>=2) x=nx;
+		}
+		if(tec=='s' and x<19){
+			int nx=x+2;
+			while(nx<=20 && (mapa1a[nx][y]=='x' || mapa1a[nx][y]=='0'))
+				nx+=2;
+			if(nx<=20) x=nx;
+		}
+		if(tec=='d' and y<19){
+			int ny=y+2;
+			while(ny<=20 && (mapa1a[x][ny]=='x' || mapa1a[x][ny]=='0'))
+				ny+=2;
+			if(ny<=20) y=ny;
+		}
+		if(tec=='a' and y>2){
+			int ny=y-2;
+			while(ny>=2 && (mapa1a[x][ny]=='x' || mapa1a[x][ny]=='0'))
+				ny-=2;
+			if(ny>=2) y=ny;
+		}
 		pintar(x,y);
 		if(tec=='x'){
 			fijar(x,y,j1,j2);
@@ -1282,14 +1298,30 @@ void mover2(int x,int y,string j1, string j2){
 	while(mov==true){
 	   	borrar2(x,y);
 		char tec=getch();
-		if(tec=='w' and x>2 and mapa2a[x-2][y]!='x' and mapa2a[x-2][y]!='0')
-			x=x-2;
-		if(tec=='s' and x<19 and mapa2a[x+2][y]!='x' and mapa2a[x+2][y]!='0')
-			x=x+2;
-		if(tec=='d' and y<19 and mapa2a[x][y+2]!='x' and mapa2a[x][y+2]!='0')
-			y=y+2;
-		if(tec=='a' and y>2 and mapa2a[x][y-2]!='x' and mapa2a[x][y-2]!='0')
-			y=y-2;
+		if(tec=='w' and x>2){
+			int nx=x-2;
+			while(nx>=2 && (mapa2a[nx][y]=='x' || mapa2a[nx][y]=='0'))
+				nx-=2;
+			if(nx>=2) x=nx;
+		}
+		if(tec=='s' and x<19){
+			int nx=x+2;
+			while(nx<=20 && (mapa2a[nx][y]=='x' || mapa2a[nx][y]=='0'))
+				nx+=2;
+			if(nx<=20) x=nx;
+		}
+		if(tec=='d' and y<19){
+			int ny=y+2;
+			while(ny<=20 && (mapa2a[x][ny]=='x' || mapa2a[x][ny]=='0'))
+				ny+=2;
+			if(ny<=20) y=ny;
+		}
+		if(tec=='a' and y>2){
+			int ny=y-2;
+			while(ny>=2 && (mapa2a[x][ny]=='x' || mapa2a[x][ny]=='0'))
+				ny-=2;
+			if(ny>=2) y=ny;
+		}
 		pintar2(x,y);
 		if(tec=='x'){
 			fijar2(x,y,j1,j2);
@@ -1303,7 +1335,6 @@ void mover2(int x,int y,string j1, string j2){
 int gameplay(int m1x,int m1y,string j1, string j2){
 	bool juego=true;
 	bool juego2=true;
-	int juegoganado,a;
 	
 	while(juego==true and juego2==true){
 		mover(m1x,m1y,j1,j2);
@@ -1422,6 +1453,7 @@ void cargarJugadores() {
     ifstream archivo("jugadores.txt");
     if (!archivo.is_open()) return;
     archivo >> totalJugadores;
+    if (totalJugadores > MAX_JUGADORES) totalJugadores = MAX_JUGADORES;
     archivo.ignore();
     for (int i = 0; i < totalJugadores; i++) {
         getline(archivo, jugadores[i].nombre);
