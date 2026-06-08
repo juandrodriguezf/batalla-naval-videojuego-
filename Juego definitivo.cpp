@@ -6,14 +6,6 @@
 
 using namespace std;
 
-void cambiarNombres(string& jugador1, string& jugador2) {
-    cout << "Ingrese el nombre del jugador 1: ";
-    cin >> jugador1;
-    cout << "Ingrese el nombre del jugador 2: ";
-    cin >> jugador2;
-}
-
-
 char mapa[22][22] =   {
 	   {' ',' ','0',' ','1',' ','2',' ','3',' ','4',' ','5',' ','6',' ','7',' ','8',' ','9',' '},
        {' ',' ','_','_','_','_','_','_','_','_','_','_','_','_','_','_','_','_','_','_','_',' '},
@@ -183,8 +175,14 @@ void pintarMapa1a(string j1,string j2){
 	}	
 }
 }
-void pintarMapa2a(string j1, string j2){
-	cout<<endl<<j1<<"                                                                        "<<j2<<"     "<<endl;
+void pintarMapa2a(string j1, string j2, bool turnoJ1){
+	cout<<endl;
+	if (turnoJ1) cout << j1 << " <<<";
+	else cout << j1;
+	cout<<"                                                                  ";
+	if (!turnoJ1) cout << "<<< " << j2;
+	else cout << j2;
+	cout << "     " << endl;
 	for(int i=0;i<22;i++){
        	cout<<endl;
        	for(int j=0;j<22;j++){
@@ -1126,10 +1124,10 @@ void fase1(int m1x,int m1y,string j1, string j2){
 								  "                 Presione 'x' para fijar posicion del barco"<<endl<<endl<<
 								  "                 Sus barcos son: "<<endl<<
 								  "                 un destructor de 2 posiciones (D)"<<endl<<
-								  "                 un subamrino de 3 posiciones (S)"<<endl<<
+								  "                 un submarino de 3 posiciones (S)"<<endl<<
 								  "                 Un crucero de 3 posiciones (C)"<<endl<<
 								  "                 Una fragata de 4 posiciones (F)"<<endl<<
-								  "                 Un portaaviones de 5 posciones (P)"<<endl<<endl<<
+								  "                 Un portaaviones de 5 posiciones (P)"<<endl<<endl<<
 								  "                 Presione cualquier tecla para continuar...";
 	getch();
 	system("cls");
@@ -1149,10 +1147,10 @@ void fase1(int m1x,int m1y,string j1, string j2){
 								  "                 Presione 'x' para fijar posicion del barco"<<endl<<endl<<
 								  "                 Sus barcos son: "<<endl<<
 								  "                 un destructor de 2 posiciones (D)"<<endl<<
-								  "                 un subamrino de 3 posiciones (S)"<<endl<<
+								  "                 un submarino de 3 posiciones (S)"<<endl<<
 								  "                 Un crucero de 3 posiciones (C)"<<endl<<
 								  "                 Una fragata de 4 posiciones (F)"<<endl<<
-								  "                 Un portaaviones de 5 posciones (P)"<<endl<<endl<<
+								  "                 Un portaaviones de 5 posiciones (P)"<<endl<<endl<<
 								  "                 Presione cualquier tecla para continuar...";
 	getch();
 	system("cls");
@@ -1163,7 +1161,7 @@ void fase1(int m1x,int m1y,string j1, string j2){
 	mover_frag2(m1x,m1y,0,j1,j2);
 	mover_porta2(m1x,m1y,0,j1,j2);
 	system("cls");
-	pintarMapa2a(j1,j2);
+	pintarMapa2a(j1,j2, true);
 }
 
 void pintar(int x,int y){
@@ -1228,7 +1226,7 @@ void mover(int x,int y,string j1, string j2){
 			mov=false;
 		}	   	
 	   	system("cls");
-	   	pintarMapa2a(j1,j2);
+	   	pintarMapa2a(j1,j2, true);
 	}
 			
 }
@@ -1298,7 +1296,7 @@ void mover2(int x,int y,string j1, string j2){
 			mov=false;
 		}	   	
 	   	system("cls");
-	   	pintarMapa2a(j1,j2);
+	   	pintarMapa2a(j1,j2, false);
 	}
 			
 }
@@ -1307,9 +1305,8 @@ int gameplay(int m1x,int m1y,string j1, string j2){
 	bool juego2=true;
 	int juegoganado,a;
 	
-	while(juego==true and juego2==true){		
+	while(juego==true and juego2==true){
 		mover(m1x,m1y,j1,j2);
-		mover2(m1x,m1y,j1,j2);
 		int h=0;
 		for(int i=2;i<23;i=i+2){
 			for(int j=2;j<23;j=j+2){
@@ -1327,7 +1324,8 @@ int gameplay(int m1x,int m1y,string j1, string j2){
 			getch();
 			juego2=false;
 			return 1;			
-		}	
+		}
+		mover2(m1x,m1y,j1,j2);
 		int n=0;
 		for(int i=2;i<23;i=i+2){
 			for(int j=2;j<23;j=j+2){
@@ -1538,6 +1536,12 @@ int main(){
 			}
 			case '2':
 				system("cls");
+				if (jugador1.empty() || jugador2.empty()) {
+					cout << endl << endl << "     Primero debe seleccionar jugadores (opcion 1)." << endl << endl;
+					cout << "     Presione cualquier tecla para volver al menu principal...";
+					getch();
+					break;
+				}
 				ganador=juegofull(m1x,m1y,jugador1,jugador2);
 				reg_ganador(jugador1,jugador2,ganador);
 				guardarJugadores();
