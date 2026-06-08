@@ -1,6 +1,7 @@
 #include <iostream>
 #include <conio.h>
-#include <string.h>
+#include <string>
+#include <fstream>
 
 
 using namespace std;
@@ -1412,25 +1413,45 @@ void limpiar_mapa(){
 		}
 	}
 }
-int main(){
-	bool primerInicio = true;
-	int m1x=2,m1y=2;
-	char opcion,decision;
-	string nombre;
-	string jugador1, jugador2;
-	int a=0,b=0,c=0,d=0,ganador=0;
-	
-	if (primerInicio) {
-    system("cls");
-    cout<<endl<<endl<<endl << "       ¡Bienvenido! Es la primera vez que ejecutas el programa." << endl;
-    cout << "       Por favor, cambia el nombre de los jugadores." << endl << endl;
-    cout << "       Presiona cualquier tecla para continuar...";
-    getch();
-
-    primerInicio = false;
+int buscarJugador(string nombre) {
+    for (int i = 0; i < totalJugadores; i++) {
+        if (jugadores[i].nombre == nombre) return i;
+    }
+    return -1;
 }
 
-	
+void cargarJugadores() {
+    ifstream archivo("jugadores.txt");
+    if (!archivo.is_open()) return;
+    archivo >> totalJugadores;
+    archivo.ignore();
+    for (int i = 0; i < totalJugadores; i++) {
+        getline(archivo, jugadores[i].nombre);
+        archivo >> jugadores[i].juegosGanados >> jugadores[i].juegosPerdidos;
+        archivo.ignore();
+    }
+    archivo.close();
+}
+
+void guardarJugadores() {
+    ofstream archivo("jugadores.txt");
+    archivo << totalJugadores << endl;
+    for (int i = 0; i < totalJugadores; i++) {
+        archivo << jugadores[i].nombre << endl;
+        archivo << jugadores[i].juegosGanados << endl;
+        archivo << jugadores[i].juegosPerdidos << endl;
+    }
+    archivo.close();
+}
+
+int main(){
+	int m1x=2,m1y=2;
+	char opcion,decision;
+	string jugador1, jugador2;
+	int ganador=0;
+
+	cargarJugadores();
+
 	do{
 		system("cls");
 		cout<<endl<<endl<<endl;
@@ -1445,7 +1466,7 @@ int main(){
 
 
 	
-		cout<<"           1. Cambiar nombre de jugadores.                                      /      \\ "<<endl;
+		cout<<"           1. Seleccionar jugadores.                                               /      \\ "<<endl;
 		cout<<"           2. Iniciar Juego.                                                   /        \\ "<<endl;
 		cout<<"           3. Mostrar registro de resultados.                                 /_ _ _ _ _ \\ "<<endl;
 		cout<<"           4. Instrucciones.                                                 | o        o | "<<endl;
@@ -1463,49 +1484,59 @@ int main(){
 		cin>>opcion;
 		switch(opcion){
 		
-			case '1':
-				if (!primerInicio){
-					system("cls");
-					cout<<endl<<endl;
-					cout<<"     Inserte nuevo nombre del jugador 1: ";
-					cin>>jugador1;
-					cout<<"     Inserte nuevo nombre del jugador 2: ";
-					cin>>jugador2;
-					bool jugadorEncontrado = false;
-					bool jugadorEncontrado2= false;
+			case '1':{
+				system("cls");
+				cout<<endl<<endl;
+				cout << "     --- JUGADORES REGISTRADOS ---" << endl << endl;
+				if (totalJugadores == 0) {
+					cout << "     (No hay jugadores registrados aun)" << endl << endl;
+				} else {
 					for (int i = 0; i < totalJugadores; i++) {
-						if (jugadores[i].nombre == jugador1) {
-						jugadorEncontrado = true;
-				    	}
+						cout << "     " << i + 1 << ". " << jugadores[i].nombre
+							 << " | Ganados: " << jugadores[i].juegosGanados
+							 << " | Perdidos: " << jugadores[i].juegosPerdidos << endl;
 					}
-					for (int i = 0; i < totalJugadores; i++) {
-						if (jugadores[i].nombre == jugador2) {
-						jugadorEncontrado2 = true;
-				    }					
-				}
-
-				if (!jugadorEncontrado) {
-					jugadores[totalJugadores].nombre = jugador1;
-					jugadores[totalJugadores].juegosGanados = a;
-					jugadores[totalJugadores].juegosPerdidos = b;
-					totalJugadores++;
-				}
-					if (!jugadorEncontrado2) {
-					jugadores[totalJugadores].nombre = jugador2;
-					jugadores[totalJugadores].juegosGanados = c;
-					jugadores[totalJugadores].juegosPerdidos = d;
-					totalJugadores++;
 				}
 				cout<<endl;
-				cout << "     Nombres actualizados exitosamente." << endl << endl;
-				cout << "     Presione cualquier tecla para volver al menu principal...";
+				cout << "     --- SELECCION DE JUGADORES ---" << endl << endl;
+				cout << "     Ingrese nombre del jugador 1: ";
+				cin >> jugador1;
+				int idx1 = buscarJugador(jugador1);
+				if (idx1 != -1) {
+					cout << "       -> Encontrado. Ganados: " << jugadores[idx1].juegosGanados
+						 << " | Perdidos: " << jugadores[idx1].juegosPerdidos << endl;
+					jugador1 = jugadores[idx1].nombre;
+				} else {
+					cout << "       -> Nuevo jugador creado." << endl;
+					jugadores[totalJugadores].nombre = jugador1;
+					jugadores[totalJugadores].juegosGanados = 0;
+					jugadores[totalJugadores].juegosPerdidos = 0;
+					totalJugadores++;
+				}
+				cout << "     Ingrese nombre del jugador 2: ";
+				cin >> jugador2;
+				int idx2 = buscarJugador(jugador2);
+				if (idx2 != -1) {
+					cout << "       -> Encontrado. Ganados: " << jugadores[idx2].juegosGanados
+						 << " | Perdidos: " << jugadores[idx2].juegosPerdidos << endl;
+					jugador2 = jugadores[idx2].nombre;
+				} else {
+					cout << "       -> Nuevo jugador creado." << endl;
+					jugadores[totalJugadores].nombre = jugador2;
+					jugadores[totalJugadores].juegosGanados = 0;
+					jugadores[totalJugadores].juegosPerdidos = 0;
+					totalJugadores++;
+				}
+				guardarJugadores();
+				cout << endl << "     Presione cualquier tecla para volver al menu principal...";
 				getch();
+				break;
 			}
-				break;	
 			case '2':
 				system("cls");
 				ganador=juegofull(m1x,m1y,jugador1,jugador2);
 				reg_ganador(jugador1,jugador2,ganador);
+				guardarJugadores();
 				limpiar_mapa();
 				break;
 			case '3':
@@ -1534,26 +1565,15 @@ int main(){
 			case '6':
 				system("cls");
 				cout<<endl<<endl;
-				cout<<"      ¿Esta seguro que quiere salir del juego?"<<endl<<endl;
+				cout<<"      ï¿½Esta seguro que quiere salir del juego?"<<endl<<endl;
 				cout<<"      1. Si            2. No"<<endl;
 				cout<<"      Decision: "; cin>>decision;
 				cout<<endl;
 				if(decision=='1'){
+					guardarJugadores();
 					cout<<"      GRACIAS POR JUGAR NUESTRO JUEGO";
 					return 0;
-				}else if(decision=='2'){
-					
 				}
-				
-				for (int i = 0; i < totalJugadores; i++) {
-					if (jugadores[i].nombre == jugador1) {
-						jugadores[i].juegosGanados++;
-					}
-					if (jugadores[i].nombre == jugador2) {
-						jugadores[i].juegosPerdidos++;
-					}
-				}
-				
 				break;
 			case '5':
 				system("cls");
